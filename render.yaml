@@ -1,0 +1,45 @@
+services:
+  - type: keyvalue
+    name: krikbuzz-redis
+    plan: starter
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: match-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.0.0
+      - key: DB_PATH
+        value: /var/data/krikbuzz.sqlite
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BALL_INTERVAL_MS
+        value: "2500"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: krikbuzz-redis
+          property: connectionString
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: llama-3.1-8b-instant
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
